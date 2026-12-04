@@ -1,0 +1,944 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHAITANYA S // TACTICAL PORTFOLIO HUD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7de969b608fc3b5d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B0B0A',
+        'on-surface': '#EDEBE4',
+        'surface-container': '#151513',
+        'surface-container-high': '#1C1C1A',
+        'on-surface-variant': '#ADABA9',
+        'primary': '#C6FF3D',
+        'on-primary': '#0B0B0A',
+        'acid-lime-tint': '#263500',
+        'secondary': '#FF5A1F',
+        'on-secondary': '#0B0B0A',
+        'ember-tint': '#3A0B00',
+        'outline': '#474745',
+        'outline-variant': '#31302F',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '2px',
+        'md': '4px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['72px', { lineHeight: '76px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.75px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'press-snap': '80ms',
+        'hud-hover': '120ms',
+        'level-enter': '280ms',
+      },
+      transitionDelay: {
+        'press-snap': '0ms',
+        'hud-hover': '0ms',
+        'level-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-snap': 'ease-out',
+        'hud-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'level-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;family=Space+Mono:wght@400;700&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    /* Sharp chamfered HUD geometry */
+    .hud-chamfer {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .hud-chamfer-sm {
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    /* Low-opacity tactical scanline + micro-grid overlay */
+    .hud-scanlines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(237, 235, 228, 0.03) 0px,
+        rgba(237, 235, 228, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+    .hud-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(49, 48, 47, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(49, 48, 47, 0.28) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    /* Custom Crosshair Cursor (desktop fine pointer) */
+    @media (pointer: fine) {
+      body.has-custom-cursor, body.has-custom-cursor * {
+        cursor: none !important;
+      }
+    }
+    #hud-cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      width: 6px; height: 6px;
+      background-color: #C6FF3D;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+    #hud-cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 30px; height: 30px;
+      border: 1px solid #C6FF3D;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 120ms ease-out, height 120ms ease-out, border-color 120ms ease-out, background-color 120ms ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #hud-cursor-ring.is-interactive {
+      width: 44px; height: 44px;
+      border-color: #FF5A1F;
+      background-color: rgba(255, 90, 31, 0.12);
+    }
+    #hud-cursor-ring.is-card {
+      width: 64px; height: 32px;
+      border-color: #FF5A1F;
+      background-color: rgba(11, 11, 10, 0.88);
+    }
+    #hud-cursor-label {
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #FF5A1F;
+      letter-spacing: 0.1em;
+      display: none;
+    }
+    #hud-cursor-ring.is-card #hud-cursor-label {
+      display: block;
+    }
+    /* Heading brief flicker on hover */
+    @keyframes hud-flicker {
+      0%, 100% { opacity: 1; }
+      25% { opacity: 0.6; }
+      50% { opacity: 0.95; }
+      75% { opacity: 0.7; }
+    }
+    .hover-flicker:hover {
+      animation: hud-flicker 180ms steps(2, end) 1;
+    }
+    /* Level reveal */
+    .level-reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 280ms cubic-bezier(0.2, 0, 0, 1), transform 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .level-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    /* Reduced motion fallback */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      .level-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .hover-flicker:hover { animation: none !important; }
+      #hud-cursor-dot, #hud-cursor-ring { display: none !important; }
+      body.has-custom-cursor, body.has-custom-cursor * { cursor: auto !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- Custom Cursor Elements -->
+  <div id="hud-cursor-dot" aria-hidden="true"></div>
+  <div id="hud-cursor-ring" aria-hidden="true"><span id="hud-cursor-label">OPEN</span></div>
+
+  <!-- Background Grid & Scanline Layer -->
+  <div class="fixed inset-0 pointer-events-none hud-grid-bg opacity-60 z-0" aria-hidden="true"></div>
+  <div class="fixed inset-0 pointer-events-none hud-scanlines z-40" aria-hidden="true"></div>
+
+  <!-- Fixed Top HUD Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 bg-surface border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#boot" class="flex items-center gap-gutter-sm group focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary" data-cursor="interactive">
+        <span class="w-2.5 h-2.5 bg-primary inline-block" aria-hidden="true"></span>
+        <span class="font-headline text-title-lg uppercase tracking-tight text-on-surface group-hover:text-primary transition-colors duration-press-snap" data-design-text-token="title-lg">CHAITANYA S</span>
+        <span class="font-label text-label-md text-on-surface-variant hidden lg:inline" data-design-text-token="label-md">// AI_ML_UNIT</span>
+      </a>
+
+      <nav aria-label="Level navigation" class="flex items-center gap-gutter-lg">
+        <a href="#profile" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">01 PROFILE</a>
+        <a href="#education" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">02 LOG</a>
+        <a href="#skills" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">03 SKILLS</a>
+        <a href="#quests" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">04 QUESTS</a>
+        <a href="#achievements" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">05 BADGES</a>
+        <a href="#resume" class="font-label text-label-md text-on-surface-variant hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">06 FILE</a>
+        <a href="#comms" class="font-label text-label-md text-secondary hover:text-primary uppercase transition-colors duration-press-snap" data-cursor="interactive" data-design-text-token="label-md">07 COMMS</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Fixed Side Section Progress Indicator -->
+  <aside aria-label="Scroll level progress" class="fixed right-6 top-1/2 -translate-y-1/2 z-30 hidden xl:flex flex-col items-end gap-gutter-sm">
+    <span class="font-label text-label-md text-on-surface-variant mb-1" id="hud-level-readout">LVL 00</span>
+    <a href="#boot" data-level-dot="boot" class="w-2.5 h-6 bg-primary border border-primary transition-colors" aria-label="Jump to Boot" data-cursor="interactive"></a>
+    <a href="#profile" data-level-dot="profile" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Player Profile" data-cursor="interactive"></a>
+    <a href="#education" data-level-dot="education" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Mission Log" data-cursor="interactive"></a>
+    <a href="#skills" data-level-dot="skills" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Skill Tree" data-cursor="interactive"></a>
+    <a href="#quests" data-level-dot="quests" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Quest Board" data-cursor="interactive"></a>
+    <a href="#achievements" data-level-dot="achievements" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Achievements" data-cursor="interactive"></a>
+    <a href="#resume" data-level-dot="resume" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-primary transition-colors" aria-label="Jump to Resume Data File" data-cursor="interactive"></a>
+    <a href="#comms" data-level-dot="comms" class="w-2.5 h-6 bg-surface-container border border-outline hover:border-secondary transition-colors" aria-label="Jump to Open Comms Channel" data-cursor="interactive"></a>
+  </aside>
+
+  <!-- Main Scroll-Driven Game Interface -->
+  <main class="relative z-10 min-h-screen max-w-7xl mx-auto px-gutter-lg pt-24 pb-24 flex flex-col gap-24">
+
+    <!-- LVL 00 // SYSTEM BOOT & HERO -->
+    <section id="boot" data-level="LVL 00" class="pt-8 pb-12 border-b border-outline-variant">
+      <div class="relative bg-surface-container border border-outline p-gutter-xl">
+        <span class="pointer-events-none absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-primary" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-primary" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary" aria-hidden="true"></span>
+
+        <!-- Boot Sequence Terminal Log -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md mb-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs font-label text-label-md">
+            <span class="text-primary" data-design-text-token="label-md">[BOOT_SEQ] INITIALIZING CHAITANYA_OS // B.TECH CSE (AI/ML)</span>
+            <span class="text-on-surface-variant" data-design-text-token="label-md">&gt; MOUNTING: PLAYER_PROFILE, MISSION_LOG, SKILL_TREE, QUEST_BOARD ... <span class="text-primary">OK</span></span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="System online" class="inline-block w-2.5 h-2.5 bg-primary"></span>
+            <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">SYS.ONLINE</span>
+          </div>
+        </div>
+
+        <!-- Huge Display Name -->
+        <div class="flex flex-col gap-gutter-lg">
+          <span class="font-label text-label-lg text-secondary uppercase tracking-widest" data-design-text-token="label-lg">LVL 00 // SYSTEM BOOT</span>
+          <h1 class="font-display text-display-lg uppercase text-on-surface tracking-tight hover-flicker decode-target" data-decode="CHAITANYA S" data-design-text-token="display-lg">CHAITANYA S</h1>
+          <p class="font-label text-label-lg text-on-surface-variant max-w-4xl" data-design-text-token="label-lg">
+            Aspiring Developer | Hackathon Runner-Up | Student Mentor | Lead Vocalist
+          </p>
+
+          <!-- Segmented Boot Progress Bar -->
+          <div class="flex items-center gap-gutter-xs max-w-md pt-gutter-xs" aria-hidden="true">
+            <span class="h-2 flex-1 bg-primary"></span>
+            <span class="h-2 flex-1 bg-primary"></span>
+            <span class="h-2 flex-1 bg-primary"></span>
+            <span class="h-2 flex-1 bg-primary"></span>
+            <span class="h-2 flex-1 bg-primary"></span>
+            <span class="h-2 flex-1 bg-secondary"></span>
+            <span class="h-2 flex-1 bg-outline-variant"></span>
+            <span class="h-2 flex-1 bg-outline-variant"></span>
+          </div>
+
+          <!-- Primary Hero CTAs -->
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-md">
+            <a href="#quests" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" data-cursor="interactive" class="hud-chamfer inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-xl py-4 font-label text-label-lg uppercase transition-colors duration-press-snap ease-press-snap hover:bg-on-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+              <span data-design-text-token="label-lg">VIEW PROJECTS</span>
+            </a>
+
+            <a href="#resume" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" data-cursor="interactive" class="hud-chamfer inline-flex items-center justify-center gap-gutter-sm bg-surface text-on-surface border border-outline px-gutter-xl py-4 font-label text-label-lg uppercase transition-colors duration-press-snap ease-press-snap hover:border-secondary hover:text-secondary active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span data-design-text-token="label-lg">DOWNLOAD RESUME</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LVL 01 // PLAYER PROFILE -->
+    <section id="profile" data-level="LVL 01" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 01 // ABOUT</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="PLAYER PROFILE" data-design-text-token="headline-lg">PLAYER PROFILE</h2>
+        </div>
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">COORD: 12.9716 N // 77.5946 E</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Character Select Bio Panel -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-8 relative bg-surface-container border border-outline p-gutter-xl flex flex-col justify-between gap-gutter-lg hud-tilt">
+          <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-primary" aria-hidden="true"></span>
+          <span class="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-primary" aria-hidden="true"></span>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">UNIT BIO // ACTIVE DOSSIER</span>
+              <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">CLASS: B.TECH CSE (AI/ML)</span>
+            </div>
+            <p class="text-body-lg text-on-surface max-w-prose text-pretty" data-design-text-token="body-lg">
+              An enthusiastic student who enjoys turning ideas into projects and learning through hands-on experience. Secured second place at REVA&#39;Rifts AINEX Hackathon and participated in a 36-hour hackathon at Manipal. Mentored school students at Erehwon, an Aditya Birla event. Currently building a website for the college&#39;s Idea Lab, volunteering at college events, and performing as lead singer of the college&#39;s central band.
+            </p>
+          </div>
+
+          <!-- Stat Chips Row -->
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-md border-t border-outline-variant">
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-primary uppercase">
+              <span class="w-2 h-2 bg-primary inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">HACKATHON RUNNER-UP</span>
+            </span>
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-secondary uppercase">
+              <span class="w-2 h-2 bg-secondary inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">MENTOR</span>
+            </span>
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-on-surface uppercase">
+              <span class="w-2 h-2 bg-on-surface inline-block" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">LEAD VOCALIST</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- Tactical Telemetry Card -->
+        <aside class="lg:col-span-4 bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">CHARACTER TELEMETRY</span>
+            <div class="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md font-label text-label-md">
+              <div class="flex justify-between gap-gutter-sm">
+                <span class="text-on-surface-variant">AFFILIATION</span>
+                <span class="text-on-surface text-right">REVA UNIVERSITY</span>
+              </div>
+              <div class="flex justify-between gap-gutter-sm">
+                <span class="text-on-surface-variant">SPECIALIZATION</span>
+                <span class="text-primary text-right">CSE (AI &amp; ML)</span>
+              </div>
+              <div class="flex justify-between gap-gutter-sm">
+                <span class="text-on-surface-variant">CURRENT BUILD</span>
+                <span class="text-secondary text-right">IDEA LAB WEB</span>
+              </div>
+              <div class="flex justify-between gap-gutter-sm">
+                <span class="text-on-surface-variant">CENTRAL BAND</span>
+                <span class="text-on-surface text-right">LEAD SINGER</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant uppercase" data-design-text-token="label-md">SYS.READY // HANDS-ON MODE</span>
+            <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+              <span class="h-1.5 flex-1 bg-primary"></span>
+              <span class="h-1.5 flex-1 bg-primary"></span>
+              <span class="h-1.5 flex-1 bg-primary"></span>
+              <span class="h-1.5 flex-1 bg-secondary"></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LVL 02 // MISSION LOG (EDUCATION) -->
+    <section id="education" data-level="LVL 02" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 02 // EDUCATION</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="MISSION LOG" data-design-text-token="headline-lg">MISSION LOG</h2>
+        </div>
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">TIMELINE // 02 ENTRIES</span>
+      </div>
+
+      <!-- Vertical Timeline -->
+      <div class="relative pl-8 border-l-2 border-outline flex flex-col gap-gutter-lg">
+        <!-- Entry 1: Current -->
+        <article class="relative bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-sm hud-tilt">
+          <span class="absolute -left-10 top-6 w-4 h-4 bg-primary border-2 border-surface" aria-hidden="true"></span>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-md bg-acid-lime-tint border border-primary text-primary px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">CURRENT MISSION</span>
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">LOG_ID // EDU_01</span>
+          </div>
+          <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">B.Tech UG, CSE (AI &amp; ML)</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">REVA University — Undergraduate specialization in Artificial Intelligence &amp; Machine Learning.</p>
+        </article>
+
+        <!-- Entry 2: Completed -->
+        <article class="relative bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-sm hud-tilt">
+          <span class="absolute -left-10 top-6 w-4 h-4 bg-surface-container border-2 border-outline" aria-hidden="true"></span>
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-md bg-surface border border-outline text-on-surface-variant px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">COMPLETED</span>
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">LOG_ID // EDU_02</span>
+          </div>
+          <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">II PU</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mahesh PU College — Pre-University foundational studies.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- LVL 03 // SKILL TREE -->
+    <section id="skills" data-level="LVL 03" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 03 // TECHNICAL ARSENAL</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="SKILL TREE" data-design-text-token="headline-lg">SKILL TREE</h2>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" id="skills-scroll-left" class="bg-surface-container border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-on-surface hover:border-primary hover:text-primary" data-cursor="interactive" aria-label="Scroll skills left">&lt; PAN</button>
+          <button type="button" id="skills-scroll-right" class="bg-surface-container border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-on-surface hover:border-primary hover:text-primary" data-cursor="interactive" aria-label="Scroll skills right">PAN &gt;</button>
+        </div>
+      </div>
+
+      <!-- Horizontal Pinned-Style Skill Track -->
+      <div id="skills-track" class="flex flex-col gap-gutter-xl overflow-x-auto pb-gutter-sm">
+        <!-- Group 1: Unlocked -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 bg-primary inline-block" aria-hidden="true"></span>
+            <h3 class="font-label text-label-lg text-primary uppercase" data-design-text-token="label-lg">CORE INVENTORY // UNLOCKED</h3>
+          </div>
+          <div class="grid grid-cols-5 gap-gutter-md min-w-[960px]">
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">NODE_01</span>
+                <span data-component-id="badge-status-unlocked" data-component-type="badge" data-component-variant="status" role="status" class="bg-acid-lime-tint border border-primary text-primary px-gutter-xs py-0.5 font-label text-label-md uppercase">UNLOCKED</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">Python</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">NODE_02</span>
+                <span class="bg-acid-lime-tint border border-primary text-primary px-gutter-xs py-0.5 font-label text-label-md uppercase">UNLOCKED</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">SQL</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">NODE_03</span>
+                <span class="bg-acid-lime-tint border border-primary text-primary px-gutter-xs py-0.5 font-label text-label-md uppercase">UNLOCKED</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">C</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">NODE_04</span>
+                <span class="bg-acid-lime-tint border border-primary text-primary px-gutter-xs py-0.5 font-label text-label-md uppercase">UNLOCKED</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">HTML</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">NODE_05</span>
+                <span class="bg-acid-lime-tint border border-primary text-primary px-gutter-xs py-0.5 font-label text-label-md uppercase">UNLOCKED</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">Java</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span><span class="h-1.5 flex-1 bg-primary"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Group 2: Currently Leveling Up -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2.5 h-2.5 bg-secondary inline-block" aria-hidden="true"></span>
+            <h3 class="font-label text-label-lg text-secondary uppercase" data-design-text-token="label-lg">CURRENTLY LEVELING UP // IN PROGRESS</h3>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">UPGRADE_01</span>
+                <span data-component-id="badge-status-progress" data-component-type="badge" data-component-variant="status" role="status" class="bg-ember-tint border border-secondary text-secondary px-gutter-xs py-0.5 font-label text-label-md uppercase">IN PROGRESS</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">Python OOP</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-outline-variant"></span><span class="h-1.5 flex-1 bg-outline-variant"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">UPGRADE_02</span>
+                <span class="bg-ember-tint border border-secondary text-secondary px-gutter-xs py-0.5 font-label text-label-md uppercase">IN PROGRESS</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">Data Structures</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-outline-variant"></span><span class="h-1.5 flex-1 bg-outline-variant"></span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant">UPGRADE_03</span>
+                <span class="bg-ember-tint border border-secondary text-secondary px-gutter-xs py-0.5 font-label text-label-md uppercase">IN PROGRESS</span>
+              </div>
+              <h4 class="font-headline text-title-lg uppercase text-on-surface" data-design-text-token="title-lg">Problem Solving (LeetCode)</h4>
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-secondary"></span><span class="h-1.5 flex-1 bg-outline-variant"></span><span class="h-1.5 flex-1 bg-outline-variant"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LVL 04 // QUEST BOARD (PROJECTS) -->
+    <section id="quests" data-level="LVL 04" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 04 // PROJECTS &amp; HACKATHONS</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="QUEST BOARD" data-design-text-token="headline-lg">QUEST BOARD</h2>
+        </div>
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">CLICK CARD TO EXPAND BRIEF</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+        <!-- Quest 1: FRIDAY -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-cursor="card" data-cursor-text="OPEN" class="quest-card relative bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-hud-hover ease-hud-hover hover:border-primary hud-tilt cursor-pointer">
+          <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-primary" aria-hidden="true"></span>
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">QUEST // 01</span>
+                <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">FRIDAY</h3>
+              </div>
+              <span class="font-label text-label-md bg-acid-lime-tint border border-primary text-primary px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">WINDOWS AI ASSISTANT</span>
+            </header>
+            <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              [PLACEHOLDER: One-line summary of FRIDAY Windows AI assistant capabilities.]
+            </p>
+            <div class="quest-details hidden pt-gutter-sm border-t border-outline-variant text-body-md text-on-surface">
+              <p>[PLACEHOLDER: Expanded mission log — architecture, voice/automation modules, and build notes for FRIDAY.]</p>
+            </div>
+          </div>
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="https://github.com/Chaitanya2107-glitch" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="hud-chamfer-sm inline-flex items-center gap-gutter-xs bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-primary uppercase hover:border-primary hover:bg-acid-lime-tint transition-colors" data-design-text-token="label-md">GITHUB: Chaitanya2107-glitch -&gt;</a>
+            <button type="button" class="quest-toggle font-label text-label-md text-on-surface-variant uppercase hover:text-primary">+ EXPAND</button>
+          </footer>
+        </article>
+
+        <!-- Quest 2: College Idea Lab website -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-cursor="card" data-cursor-text="OPEN" class="quest-card relative bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-hud-hover ease-hud-hover hover:border-secondary hud-tilt cursor-pointer">
+          <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-secondary" aria-hidden="true"></span>
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">QUEST // 02</span>
+                <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">College Idea Lab Website</h3>
+              </div>
+              <span class="font-label text-label-md bg-ember-tint border border-secondary text-secondary px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">IN PROGRESS</span>
+            </header>
+            <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              [PLACEHOLDER: One-line summary of the college Idea Lab web platform currently in development.]
+            </p>
+            <div class="quest-details hidden pt-gutter-sm border-t border-outline-variant text-body-md text-on-surface">
+              <p>[PLACEHOLDER: Expanded mission log — current sprint deliverables and Idea Lab showcase features.]</p>
+            </div>
+          </div>
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="https://github.com/Chaitanya2107-glitch" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="hud-chamfer-sm inline-flex items-center gap-gutter-xs bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-primary uppercase hover:border-primary hover:bg-acid-lime-tint transition-colors" data-design-text-token="label-md">GITHUB REPO -&gt;</a>
+            <button type="button" class="quest-toggle font-label text-label-md text-on-surface-variant uppercase hover:text-secondary">+ EXPAND</button>
+          </footer>
+        </article>
+
+        <!-- Quest 3: REVA'Rifts AINEX Hackathon -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-cursor="card" data-cursor-text="OPEN" class="quest-card relative bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-hud-hover ease-hud-hover hover:border-primary hud-tilt cursor-pointer">
+          <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-primary" aria-hidden="true"></span>
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">QUEST // 03</span>
+                <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">REVA&#39;Rifts AINEX Hackathon</h3>
+              </div>
+              <span class="font-label text-label-md bg-acid-lime-tint border border-primary text-primary px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">2ND PLACE</span>
+            </header>
+            <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              [PLACEHOLDER: One-line summary of the runner-up solution built at REVA&#39;Rifts AINEX Hackathon.]
+            </p>
+            <div class="quest-details hidden pt-gutter-sm border-t border-outline-variant text-body-md text-on-surface">
+              <p>[PLACEHOLDER: Expanded mission log — problem statement, prototype built, and 2nd place finish.]</p>
+            </div>
+          </div>
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="https://github.com/Chaitanya2107-glitch" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="hud-chamfer-sm inline-flex items-center gap-gutter-xs bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-primary uppercase hover:border-primary hover:bg-acid-lime-tint transition-colors" data-design-text-token="label-md">GITHUB REPO -&gt;</a>
+            <button type="button" class="quest-toggle font-label text-label-md text-on-surface-variant uppercase hover:text-primary">+ EXPAND</button>
+          </footer>
+        </article>
+
+        <!-- Quest 4: MAHE Hackverse 2.0 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-cursor="card" data-cursor-text="OPEN" class="quest-card relative bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-hud-hover ease-hud-hover hover:border-secondary hud-tilt cursor-pointer">
+          <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-secondary" aria-hidden="true"></span>
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">QUEST // 04</span>
+                <h3 class="font-headline text-headline-md uppercase text-on-surface mt-1" data-design-text-token="headline-md">MAHE Hackverse 2.0 (36-Hr)</h3>
+              </div>
+              <span class="font-label text-label-md bg-surface border border-outline text-on-surface px-gutter-sm py-gutter-xs uppercase" data-design-text-token="label-md">PARTICIPANT</span>
+            </header>
+            <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              [PLACEHOLDER: One-line summary of the 36-hour hackathon build at Manipal.]
+            </p>
+            <div class="quest-details hidden pt-gutter-sm border-t border-outline-variant text-body-md text-on-surface">
+              <p>[PLACEHOLDER: Expanded mission log — rapid 36-hour sprint architecture and team execution.]</p>
+            </div>
+          </div>
+          <footer class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <a href="https://github.com/Chaitanya2107-glitch" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="hud-chamfer-sm inline-flex items-center gap-gutter-xs bg-surface border border-outline px-gutter-md py-gutter-xs font-label text-label-md text-primary uppercase hover:border-primary hover:bg-acid-lime-tint transition-colors" data-design-text-token="label-md">GITHUB REPO -&gt;</a>
+            <button type="button" class="quest-toggle font-label text-label-md text-on-surface-variant uppercase hover:text-secondary">+ EXPAND</button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- LVL 05 // ACHIEVEMENTS UNLOCKED -->
+    <section id="achievements" data-level="LVL 05" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 05 // CERTIFICATES &amp; HONORS</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="ACHIEVEMENTS UNLOCKED" data-design-text-token="headline-lg">ACHIEVEMENTS UNLOCKED</h2>
+        </div>
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">09 / 09 VERIFIED</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">01</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">REVA Rift AINEX 2nd Place</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">02</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Participant, MAHE&#39;s Hackverse 2.0</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">03</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Data Analysis using Python</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">04</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Python for Data Science</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">05</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Data Visualization using Python</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">06</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">AI Masterclass (GeeksforGeeks)</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">07</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Wadhwani Entrepreneur Certificate</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">08</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Erehwon Mentoring Session</span>
+        </div>
+        <div class="bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-md hud-tilt" data-cursor="card" data-cursor-text="VIEW">
+          <span class="font-label text-label-md text-primary bg-acid-lime-tint border border-primary px-2 py-1">09</span>
+          <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Udemy Data Structures and Algorithms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LVL 06 // DATA FILE (RESUME) -->
+    <section id="resume" data-level="LVL 06" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">LVL 06 // ARCHIVE</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="DATA FILE" data-design-text-token="headline-lg">DATA FILE</h2>
+        </div>
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">FORMAT: PDF // DOSSIER</span>
+      </div>
+
+      <div class="relative bg-surface-container border border-outline p-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <span class="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-secondary" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-secondary" aria-hidden="true"></span>
+
+        <div class="flex flex-col gap-gutter-xs max-w-2xl">
+          <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">CHAITANYA_S_RESUME.PDF</span>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Complete academic record, hackathon placements, technical stack, and mentoring experience compiled into a single portable dossier.
+          </p>
+          <span id="resume-status" class="font-label text-label-md text-primary hidden" role="status">[READY] Resume file hook triggered — attach hosted PDF URL here.</span>
+        </div>
+
+        <button id="resume-download-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" data-cursor="interactive" class="hud-chamfer shrink-0 inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-xl py-4 font-label text-label-lg uppercase transition-colors duration-press-snap ease-press-snap hover:bg-on-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+          <span data-design-text-token="label-lg">DOWNLOAD RESUME (PDF)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- LVL 07 // OPEN COMMS CHANNEL (CONTACT) -->
+    <section id="comms" data-level="LVL 07" class="level-reveal flex flex-col gap-gutter-lg">
+      <div class="flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+        <div>
+          <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">LVL 07 // CONTACT TERMINAL</span>
+          <h2 class="font-headline text-headline-lg uppercase text-on-surface mt-1 hover-flicker decode-target" data-decode="OPEN COMMS CHANNEL" data-design-text-token="headline-lg">OPEN COMMS CHANNEL</h2>
+        </div>
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">ENCRYPTION // DIRECT</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Direct Channels -->
+        <aside class="lg:col-span-5 bg-surface-container border border-outline p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <span class="font-label text-label-md text-primary uppercase" data-design-text-token="label-md">DIRECT UPLINKS</span>
+            <div class="flex flex-col gap-gutter-md font-label text-label-md">
+              <a href="mailto:chaitanya390148@gmail.com" data-cursor="interactive" class="bg-surface border border-outline p-gutter-md flex flex-col gap-1 hover:border-primary transition-colors">
+                <span class="text-on-surface-variant">EMAIL //</span>
+                <span class="text-primary break-all">chaitanya390148@gmail.com</span>
+              </a>
+              <a href="https://github.com/Chaitanya2107-glitch" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="bg-surface border border-outline p-gutter-md flex flex-col gap-1 hover:border-primary transition-colors">
+                <span class="text-on-surface-variant">GITHUB //</span>
+                <span class="text-on-surface break-all">github.com/Chaitanya2107-glitch</span>
+              </a>
+              <a href="https://linkedin.com/in/chaitanya-s-1a8708361" target="_blank" rel="noopener noreferrer" data-cursor="interactive" class="bg-surface border border-outline p-gutter-md flex flex-col gap-1 hover:border-secondary transition-colors">
+                <span class="text-on-surface-variant">LINKEDIN //</span>
+                <span class="text-on-surface break-all">linkedin.com/in/chaitanya-s-1a8708361</span>
+              </a>
+            </div>
+          </div>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">END_OF_LINE // CHAITANYA S</span>
+        </aside>
+
+        <!-- Terminal Message Form -->
+        <form id="comms-form" class="lg:col-span-7 bg-surface-container border border-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <span class="font-label text-label-md text-secondary uppercase" data-design-text-token="label-md">TRANSMISSION BUFFER</span>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase">NAME // CALLSIGN</span>
+            <input type="text" name="name" required placeholder="Enter your name" class="w-full bg-surface text-on-surface border border-outline px-gutter-md py-3 font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase">EMAIL // FREQUENCY</span>
+            <input type="email" name="email" required placeholder="you@domain.com" class="w-full bg-surface text-on-surface border border-outline px-gutter-md py-3 font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase">MESSAGE // PAYLOAD</span>
+            <textarea name="message" rows="4" required placeholder="Write your message..." class="w-full bg-surface text-on-surface border border-outline px-gutter-md py-3 font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none"></textarea>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+            <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" data-cursor="interactive" class="hud-chamfer inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary px-gutter-xl py-3 font-label text-label-lg uppercase transition-colors duration-press-snap ease-press-snap hover:bg-primary hover:text-on-primary active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M2 8h10M8 3l5 5-5 5"></path>
+              </svg>
+              <span data-design-text-token="label-lg">TRANSMIT</span>
+            </button>
+            <span id="comms-feedback" class="font-label text-label-md text-primary hidden" role="status">&gt; TRANSMISSION QUEUED [OK]</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+      // 1. Custom Crosshair Cursor with smooth easing
+      if (finePointer && !reducedMotion) {
+        document.body.classList.add('has-custom-cursor');
+        const dot = document.getElementById('hud-cursor-dot');
+        const ring = document.getElementById('hud-cursor-ring');
+        const label = document.getElementById('hud-cursor-label');
+        let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+        let rx = mx, ry = my;
+
+        window.addEventListener('mousemove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          dot.style.left = mx + 'px';
+          dot.style.top = my + 'px';
+        });
+
+        function renderRing() {
+          rx += (mx - rx) * 0.18;
+          ry += (my - ry) * 0.18;
+          ring.style.left = rx + 'px';
+          ring.style.top = ry + 'px';
+          requestAnimationFrame(renderRing);
+        }
+        requestAnimationFrame(renderRing);
+
+        document.querySelectorAll('[data-cursor="interactive"], a, button, input, textarea').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            ring.classList.remove('is-card');
+            ring.classList.add('is-interactive');
+          });
+          el.addEventListener('mouseleave', () => {
+            ring.classList.remove('is-interactive');
+          });
+        });
+
+        document.querySelectorAll('[data-cursor="card"]').forEach((el) => {
+          el.addEventListener('mouseenter', () => {
+            label.textContent = el.getAttribute('data-cursor-text') || 'OPEN';
+            ring.classList.remove('is-interactive');
+            ring.classList.add('is-card');
+          });
+          el.addEventListener('mouseleave', () => {
+            ring.classList.remove('is-card');
+          });
+        });
+      }
+
+      // 2. Subtle 3D tilt on HUD cards
+      if (finePointer && !reducedMotion) {
+        document.querySelectorAll('.hud-tilt').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg)`;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+          });
+        });
+      }
+
+      // 3. Level Reveal + Decode Text + Side Progress HUD
+      const sections = document.querySelectorAll('section[id]');
+      const dots = document.querySelectorAll('[data-level-dot]');
+      const readout = document.getElementById('hud-level-readout');
+
+      function decodeText(el) {
+        if (reducedMotion || el.dataset.decoded === '1') return;
+        el.dataset.decoded = '1';
+        const finalStr = el.getAttribute('data-decode') || el.textContent;
+        const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_#';
+        let frame = 0;
+        const timer = setInterval(() => {
+          el.textContent = finalStr
+            .split('')
+            .map((ch, idx) => (ch === ' ' || idx < frame ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]))
+            .join('');
+          frame += 1;
+          if (frame > finalStr.length) {
+            el.textContent = finalStr;
+            clearInterval(timer);
+          }
+        }, 24);
+      }
+
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              const target = entry.target.querySelector('.decode-target');
+              if (target) decodeText(target);
+              const lvl = entry.target.getAttribute('data-level');
+              if (lvl && readout) readout.textContent = lvl;
+              const id = entry.target.id;
+              dots.forEach((d) => {
+                const active = d.getAttribute('data-level-dot') === id;
+                d.classList.toggle('bg-primary', active);
+                d.classList.toggle('border-primary', active);
+                d.classList.toggle('bg-surface-container', !active);
+                d.classList.toggle('border-outline', !active);
+              });
+            }
+          });
+        }, { threshold: 0.2 });
+
+        sections.forEach((sec) => obs.observe(sec));
+      } else {
+        document.querySelectorAll('.level-reveal').forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 4. Quest Card Expand on Click
+      document.querySelectorAll('.quest-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a')) return;
+          const details = card.querySelector('.quest-details');
+          const toggle = card.querySelector('.quest-toggle');
+          if (!details || !toggle) return;
+          const isHidden = details.classList.contains('hidden');
+          details.classList.toggle('hidden', !isHidden);
+          toggle.textContent = isHidden ? '- COLLAPSE' : '+ EXPAND';
+        });
+      });
+
+      // 5. Horizontal Pan Buttons for Skill Tree
+      const track = document.getElementById('skills-track');
+      const leftBtn = document.getElementById('skills-scroll-left');
+      const rightBtn = document.getElementById('skills-scroll-right');
+      if (track && leftBtn && rightBtn) {
+        leftBtn.addEventListener('click', () => track.scrollBy({ left: -240, behavior: reducedMotion ? 'auto' : 'smooth' }));
+        rightBtn.addEventListener('click', () => track.scrollBy({ left: 240, behavior: reducedMotion ? 'auto' : 'smooth' }));
+      }
+
+      // 6. Resume Button & Comms Form Feedback
+      const resumeBtn = document.getElementById('resume-download-btn');
+      const resumeStatus = document.getElementById('resume-status');
+      if (resumeBtn && resumeStatus) {
+        resumeBtn.addEventListener('click', () => {
+          resumeStatus.classList.remove('hidden');
+        });
+      }
+
+      const commsForm = document.getElementById('comms-form');
+      const commsFeedback = document.getElementById('comms-feedback');
+      if (commsForm && commsFeedback) {
+        commsForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          commsFeedback.classList.remove('hidden');
+          commsForm.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
