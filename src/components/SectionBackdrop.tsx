@@ -145,9 +145,9 @@ export function SectionBackdrop({ variant, parallax }: SectionBackdropProps) {
           >
             <SwordsmanSilhouette className="w-full h-auto" />
           </div>
-          <MarginSystemAlert label="[SYS_ALERT] 4_QUESTS_ACTIVE" accent="secondary" className="hidden md:block absolute left-6 top-8" />
+          <MarginSystemAlert label="[SYS_ALERT] 5_QUESTS_ACTIVE" accent="secondary" className="hidden md:block absolute left-6 top-8" />
           <span className="hidden md:block absolute right-6 bottom-2 font-label text-label-sm tracking-[0.35em] text-secondary opacity-[0.16]">
-            クエストボード // 04_ACTIVE
+            クエストボード // 05_ACTIVE
           </span>
         </>
       )}

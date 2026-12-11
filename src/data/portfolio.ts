@@ -236,6 +236,21 @@ export const QUESTS: QuestItem[] = [
     githubLabelDesktop: 'GITHUB REPO ->',
     githubLabelMobile: 'GITHUB REPO ->',
   },
+  {
+    id: 'QUEST // 05',
+    numberLabel: 'QUEST // 05',
+    title: 'BlogDex',
+    badgeDesktop: 'SOCIAL BLOGGING',
+    badgeMobile: 'BLOGGING APP',
+    accent: 'secondary',
+    summary: 'I worked on the feed, post creation, image uploads, likes, comments, bookmarks, and follows.',
+    details:
+      'I improved my understanding of database operations, file storage, and keeping the interface in sync with user actions.',
+    stack: ['React', 'Supabase', 'Vite'],
+    githubUrl: 'https://github.com/Chaitanya2107-glitch/blogdex',
+    githubLabelDesktop: 'GITHUB REPO ->',
+    githubLabelMobile: 'GITHUB REPO ->',
+  },
 ];
 
 export const ACHIEVEMENTS: AchievementItem[] = [
